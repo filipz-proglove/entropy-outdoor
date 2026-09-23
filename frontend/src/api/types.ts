@@ -4,6 +4,7 @@ export type Role = 'admin' | 'guide' | 'member'
 
 export type ActivityType = 'via-ferrata' | 'hiking' | 'canyoning' | 'emtb'
 
+/** A tour can have several guides (leaders); everyone else is a participant. */
 export type ParticipantRole = 'leader' | 'participant'
 
 export interface Member {
@@ -15,7 +16,7 @@ export interface Member {
   role: Role
   /** ISO date */
   joinedAt: string
-  /** ISO date of the most recent activity, maintained by the backend on every activity write */
+  /** ISO date of the most recent past activity, maintained by the backend on every activity write */
   lastActivityDate?: string
   activityCount: number
 }
@@ -31,22 +32,20 @@ export interface Activity {
   title: string
   type: ActivityType
   location: string
-  country: string
+  /** ISO 3166-1 alpha-2, displayed via Intl.DisplayNames in the UI language */
+  countryCode: string
   /** ISO dates, inclusive */
   startDate: string
   endDate: string
+  /** e.g. via ferrata grade "B/C — C/D" */
   grade?: string
   notes?: string
   participants: Participant[]
 }
 
-/** An activity as seen from a member's history */
-export interface MemberActivity {
+/** An activity as seen from one member's history (GET /members/{id}/activities) */
+export interface MemberActivity extends Omit<Activity, 'id' | 'notes'> {
   activityId: string
-  title: string
-  type: ActivityType
-  location: string
-  startDate: string
-  endDate: string
+  /** The member's own role on this tour */
   role: ParticipantRole
 }

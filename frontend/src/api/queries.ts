@@ -25,3 +25,6 @@ export const useInactiveMembers = (since: string) =>
 export const useMe = (session: SessionUser) =>
   useQuery({ queryKey: ['me', session.id], queryFn: () => api.getMe(session) })
 
+
+/** True while the app runs on the made-up data in mockData.ts. Flip when the real API is wired in. */
+export const isDemoData = true

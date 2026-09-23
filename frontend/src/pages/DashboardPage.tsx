@@ -2,72 +2,98 @@ import { Link } from 'react-router'
 import { useActivities, useMembers } from '../api/queries'
 import type { Activity } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
-import { Loading, PageHeader, StatTile, TypeTag } from '../components/ui'
-import { formatRange, isInactive, todayIso } from '../lib/format'
+import { PageHeader, QueryView, StatTile, TypeTag } from '../components/ui'
+import { useI18n } from '../i18n/I18nContext'
+import { INACTIVE_AFTER_MONTHS, memberStatus, todayIso } from '../lib/format'
 
 export function DashboardPage() {
   const { user } = useAuth()
+  const { t, tn, formatNumber } = useI18n()
   const members = useMembers()
   const activities = useActivities()
 
-  if (!members.data || !activities.data) return <Loading />
-
-  const today = todayIso()
-  const year = today.slice(0, 4)
-  const upcoming = activities.data.filter((a) => a.startDate > today).reverse()
-  const recent = activities.data.filter((a) => a.startDate <= today).slice(0, 5)
-  const inactive = members.data.filter((m) => isInactive(m.lastActivityDate)).length
-
   return (
     <>
-      <PageHeader title={`Hi, ${user!.firstName}`} subtitle="Here's what's happening in the community." />
+      <PageHeader title={t('dashboard.greeting', { name: user!.firstName })} subtitle={t('dashboard.subtitle')} />
+      <QueryView query={members}>
+        {(memberList) => (
+          <QueryView query={activities}>
+            {(activityList) => {
+              const today = todayIso()
+              const year = today.slice(0, 4)
+              const upcoming = activityList.filter((a) => a.startDate > today).reverse()
+              const recent = activityList.filter((a) => a.startDate <= today).slice(0, 5)
+              const inactive = memberList.filter((m) => memberStatus(m) === 'inactive').length
 
-      <div className="stats-grid">
-        <StatTile label="Members" value={members.data.length} />
-        <StatTile
-          label={`Activities in ${year}`}
-          value={activities.data.filter((a) => a.startDate.startsWith(year)).length}
-        />
-        <StatTile label="Upcoming" value={upcoming.length} />
-        <StatTile label="Inactive members" value={inactive} hint="No activity in 6+ months" />
-      </div>
+              return (
+                <>
+                  <div className="stats-grid">
+                    <StatTile label={t('dashboard.members')} value={formatNumber(memberList.length)} to="/members" />
+                    <StatTile
+                      label={t('dashboard.activitiesIn', { year })}
+                      value={formatNumber(activityList.filter((a) => a.startDate.startsWith(year)).length)}
+                      to="/activities"
+                    />
+                    <StatTile
+                      label={t('dashboard.upcoming')}
+                      value={formatNumber(upcoming.length)}
+                      to="/activities?when=upcoming"
+                    />
+                    <StatTile
+                      label={t('dashboard.inactive')}
+                      value={formatNumber(inactive)}
+                      hint={tn('dashboard.inactiveHint', INACTIVE_AFTER_MONTHS)}
+                      to={user!.role === 'admin' ? '/reports/inactive' : '/members?status=inactive'}
+                    />
+                  </div>
 
-      <div className="two-col">
-        <section className="card">
-          <header className="card__header">
-            <h2>Upcoming</h2>
-          </header>
-          <ActivityList items={upcoming} empty="Nothing scheduled." />
-        </section>
-        <section className="card">
-          <header className="card__header">
-            <h2>Recent activities</h2>
-            <Link to="/activities">View all</Link>
-          </header>
-          <ActivityList items={recent} empty="No activities yet." />
-        </section>
-      </div>
+                  <div className="two-col">
+                    <section className="card">
+                      <header className="card__header">
+                        <h2>{t('dashboard.upcoming')}</h2>
+                      </header>
+                      <ActivityList items={upcoming} empty={t('dashboard.noUpcoming')} />
+                    </section>
+                    <section className="card">
+                      <header className="card__header">
+                        <h2>{t('dashboard.recent')}</h2>
+                        <Link to="/activities">{t('dashboard.viewAll')}</Link>
+                      </header>
+                      <ActivityList items={recent} empty={t('dashboard.noRecent')} />
+                    </section>
+                  </div>
+                </>
+              )
+            }}
+          </QueryView>
+        )}
+      </QueryView>
     </>
   )
 }
 
 function ActivityList({ items, empty }: { items: Activity[]; empty: string }) {
+  const { tn, formatRange, formatList } = useI18n()
   if (items.length === 0) return <p className="muted card__pad">{empty}</p>
   return (
     <ul className="list">
-      {items.map((a) => (
-        <li key={a.id}>
-          <Link to={`/activities/${a.id}`} className="list__row">
-            <div>
-              <strong>{a.title}</strong>
-              <span className="muted">
-                {formatRange(a.startDate, a.endDate)} · {a.participants.length} people
-              </span>
-            </div>
-            <TypeTag type={a.type} />
-          </Link>
-        </li>
-      ))}
+      {items.map((a) => {
+        const guides = a.participants.filter((p) => p.role === 'leader').map((p) => p.name)
+        return (
+          <li key={a.id}>
+            <Link to={`/activities/${a.id}`} className="list__row">
+              <div className="list__main">
+                <strong>{a.title}</strong>
+                <span className="muted">
+                  {formatRange(a.startDate, a.endDate)} · {tn('dashboard.people', a.participants.length)} ·{' '}
+                  {tn('tour.guides', guides.length, { names: formatList(guides) })}
+                </span>
+              </div>
+              <TypeTag type={a.type} />
+            </Link>
+          </li>
+        )
+      })}
     </ul>
   )
 }

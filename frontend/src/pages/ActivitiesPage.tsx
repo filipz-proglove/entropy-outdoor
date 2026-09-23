@@ -1,92 +1,136 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useActivities } from '../api/queries'
-import type { ActivityType } from '../api/types'
-import { Empty, Loading, PageHeader, TypeTag } from '../components/ui'
-import { activityTypeLabels, formatRange, todayIso } from '../lib/format'
+import type { Activity, ActivityType } from '../api/types'
+import { Empty, PageHeader, QueryView, ResultCount, SortableTh, TypeTag, type SortDir } from '../components/ui'
+import { useI18n } from '../i18n/I18nContext'
+import { todayIso } from '../lib/format'
+import { useUrlState } from '../lib/useUrlState'
 
 type When = 'all' | 'upcoming' | 'past'
+type SortKey = 'date' | 'people'
+
+const types: ActivityType[] = ['via-ferrata', 'hiking', 'canyoning', 'emtb']
 
 export function ActivitiesPage() {
-  const { data, isPending } = useActivities()
+  const activities = useActivities()
   const navigate = useNavigate()
-  const [type, setType] = useState<ActivityType | 'all'>('all')
-  const [when, setWhen] = useState<When>('all')
+  const { t, formatRange, formatNumber, formatList, countryName } = useI18n()
 
-  if (isPending || !data) return <Loading />
+  // Filters and sorting live in the URL, so they survive opening a tour and coming back.
+  const [params] = useSearchParams()
+  const update = useUrlState()
+  const type = (params.get('type') ?? 'all') as ActivityType | 'all'
+  const when = (params.get('when') ?? 'all') as When
+  const sort = (params.get('sort') ?? 'date') as SortKey
+  const dir = (params.get('dir') ?? 'desc') as SortDir
 
-  const today = todayIso()
-  const rows = data.filter(
-    (a) =>
-      (type === 'all' || a.type === type) &&
-      (when === 'all' || (when === 'upcoming' ? a.startDate > today : a.startDate <= today)),
-  )
+  const onSort = (column: SortKey) =>
+    update({ sort: column, dir: sort === column ? (dir === 'asc' ? 'desc' : 'asc') : 'desc' })
+
+  const compare = (a: Activity, b: Activity) => {
+    const byDate = a.startDate.localeCompare(b.startDate)
+    const diff = sort === 'people' ? a.participants.length - b.participants.length : byDate
+    return (dir === 'asc' ? diff : -diff) || -byDate
+  }
 
   return (
     <>
-      <PageHeader title="Activities" subtitle="Hikes, ferratas, canyons and rides." />
+      <PageHeader title={t('activities.title')} subtitle={t('activities.subtitle')} />
 
       <div className="toolbar">
-        <div className="chips" role="group" aria-label="Filter by type">
-          {(['all', ...Object.keys(activityTypeLabels)] as (ActivityType | 'all')[]).map((t) => (
+        <div className="chips" role="group" aria-label={t('activities.filterType')}>
+          {(['all', ...types] as const).map((ty) => (
             <button
-              key={t}
+              key={ty}
               type="button"
-              className={`chip ${type === t ? 'is-active' : ''}`}
-              aria-pressed={type === t}
-              onClick={() => setType(t)}
+              className={`chip ${type === ty ? 'is-active' : ''}`}
+              aria-pressed={type === ty}
+              onClick={() => update({ type: ty })}
             >
-              {t === 'all' ? 'All' : activityTypeLabels[t]}
+              {ty === 'all' ? t('activities.all') : t(`type.${ty}`)}
             </button>
           ))}
         </div>
-        <select className="input" value={when} onChange={(e) => setWhen(e.target.value as When)}>
-          <option value="all">Past & upcoming</option>
-          <option value="upcoming">Upcoming</option>
-          <option value="past">Past</option>
-        </select>
+        <label className="toolbar__field">
+          <span>{t('list.filterWhen')}</span>
+          <select className="input" value={when} onChange={(e) => update({ when: e.target.value })}>
+            <option value="all">{t('activities.when.all')}</option>
+            <option value="upcoming">{t('activities.when.upcoming')}</option>
+            <option value="past">{t('activities.when.past')}</option>
+          </select>
+        </label>
       </div>
 
-      <div className="card table-wrap">
-        {rows.length === 0 ? (
-          <Empty>No activities match.</Empty>
-        ) : (
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Activity</th>
-                <th>Type</th>
-                <th>Leader</th>
-                <th className="num">People</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((a) => (
-                <tr key={a.id} className="is-clickable" onClick={() => navigate(`/activities/${a.id}`)}>
-                  <td className="nowrap">
-                    {formatRange(a.startDate, a.endDate)}
-                    {a.startDate > today && <span className="badge badge--upcoming">Upcoming</span>}
-                  </td>
-                  <td>
-                    <Link to={`/activities/${a.id}`} onClick={(e) => e.stopPropagation()}>
-                      {a.title}
-                    </Link>
-                    <span className="muted">
-                      {a.location}, {a.country}
-                    </span>
-                  </td>
-                  <td>
-                    <TypeTag type={a.type} />
-                  </td>
-                  <td>{a.participants.find((p) => p.role === 'leader')?.name ?? '—'}</td>
-                  <td className="num">{a.participants.length}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
+      <QueryView query={activities}>
+        {(data) => {
+          const today = todayIso()
+          const rows = data
+            .filter(
+              (a) =>
+                (type === 'all' || a.type === type) &&
+                (when === 'all' || (when === 'upcoming' ? a.startDate > today : a.startDate <= today)),
+            )
+            .sort(compare)
+          return (
+            <>
+              <ResultCount shown={rows.length} total={data.length} />
+              <div className="card table-wrap">
+                {rows.length === 0 ? (
+                  <Empty>{t('activities.empty')}</Empty>
+                ) : (
+                  <table className="table table--stack">
+                    <thead>
+                      <tr>
+                        <SortableTh column="date" sort={sort} dir={dir} onSort={onSort}>
+                          {t('activities.col.date')}
+                        </SortableTh>
+                        <th>{t('activities.col.activity')}</th>
+                        <th>{t('activities.col.type')}</th>
+                        <th>{t('activities.col.leader')}</th>
+                        <SortableTh column="people" sort={sort} dir={dir} onSort={onSort} numeric>
+                          {t('activities.col.people')}
+                        </SortableTh>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {rows.map((a) => {
+                        const guides = a.participants.filter((p) => p.role === 'leader').map((p) => p.name)
+                        return (
+                          <tr key={a.id} className="is-clickable" onClick={() => navigate(`/activities/${a.id}`)}>
+                            <td className="nowrap">
+                              <span className="cell-stack">
+                                {formatRange(a.startDate, a.endDate)}
+                                {a.startDate > today && (
+                                  <span className="badge badge--upcoming">{t('status.upcoming')}</span>
+                                )}
+                              </span>
+                            </td>
+                            <td>
+                              <Link to={`/activities/${a.id}`} onClick={(e) => e.stopPropagation()}>
+                                {a.title}
+                              </Link>
+                              <span className="muted">
+                                {a.location}, {countryName(a.countryCode)}
+                              </span>
+                            </td>
+                            <td data-label={t('activities.col.type')}>
+                              <TypeTag type={a.type} />
+                            </td>
+                            <td data-label={t('activities.col.leader')}>{formatList(guides) || '—'}</td>
+                            <td data-label={t('activities.col.people')} className="num">
+                              {formatNumber(a.participants.filter((p) => p.role === 'participant').length)}
+                            </td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                )}
+              </div>
+            </>
+          )
+        }}
+      </QueryView>
     </>
   )
 }

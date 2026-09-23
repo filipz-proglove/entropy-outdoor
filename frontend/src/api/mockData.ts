@@ -1,6 +1,7 @@
-import type { Activity, ActivityType, Role } from './types'
+import type { ActivityType, Role } from './types'
 
-// Demo data until the backend exists. Members' activityCount/lastActivityDate are derived in mockApi.
+// Made-up demo data until the backend exists. It must never be presented as real:
+// the UI shows a "demo data" strip whenever it is in use (see api/queries.ts).
 
 interface SeedMember {
   id: string
@@ -27,34 +28,34 @@ export const seedMembers: SeedMember[] = [
   { id: 'm12', firstName: 'Ivana', lastName: 'Todorović', email: 'ivana@example.com', role: 'member', joinedAt: '2025-01-06' },
   { id: 'm13', firstName: 'Petar', lastName: 'Milenković', email: 'petar@example.com', role: 'member', joinedAt: '2025-03-15' },
   { id: 'm14', firstName: 'Katarina', lastName: 'Ristić', email: 'katarina@example.com', role: 'member', joinedAt: '2026-05-02' },
+  { id: 'm15', firstName: 'Nina', lastName: 'Šarić', email: 'nina@example.com', role: 'member', joinedAt: '2026-09-10' },
 ]
 
-function activity(
-  id: string,
-  title: string,
-  type: ActivityType,
-  location: string,
-  country: string,
-  startDate: string,
-  endDate: string,
-  leaderId: string,
-  participantIds: string[],
-  grade?: string,
-): Omit<Activity, 'participants'> & { leaderId: string; participantIds: string[] } {
-  return { id, title, type, location, country, startDate, endDate, leaderId, participantIds, grade }
+export interface SeedActivity {
+  id: string
+  title: string
+  type: ActivityType
+  location: string
+  countryCode: string
+  startDate: string
+  endDate: string
+  leaderIds: string[]
+  participantIds: string[]
+  grade?: string
+  notes?: string
 }
 
-export const seedActivities = [
-  activity('a01', 'Rtanj summit hike', 'hiking', 'Rtanj', 'Serbia', '2025-03-22', '2025-03-22', 'm02', ['m04', 'm05', 'm06', 'm07', 'm08']),
-  activity('a02', 'Uvac meanders', 'hiking', 'Uvac', 'Serbia', '2025-05-10', '2025-05-11', 'm03', ['m04', 'm09', 'm10', 'm11']),
-  activity('a03', 'Durmitor canyoning', 'canyoning', 'Durmitor', 'Montenegro', '2025-07-04', '2025-07-06', 'm02', ['m05', 'm07', 'm12']),
-  activity('a04', 'Dolomites ferrata week', 'via-ferrata', 'Cortina d’Ampezzo', 'Italy', '2025-08-16', '2025-08-23', 'm01', ['m04', 'm06', 'm08', 'm12'], 'C — E'),
-  activity('a05', 'Tara eMTB weekend', 'emtb', 'Tara', 'Serbia', '2025-10-04', '2025-10-05', 'm03', ['m09', 'm10', 'm13']),
-  activity('a06', 'Suva planina winter hike', 'hiking', 'Suva planina', 'Serbia', '2026-01-24', '2026-01-24', 'm02', ['m04', 'm12', 'm13']),
-  activity('a07', 'Sarajevo Ferrata vol. 1', 'via-ferrata', 'Sarajevo', 'Bosnia and Herzegovina', '2026-04-17', '2026-04-19', 'm01', ['m04', 'm06', 'm12', 'm13'], 'B/C — C/D'),
-  activity('a08', 'Mostar Ferrata — May Day', 'via-ferrata', 'Mostar', 'Bosnia and Herzegovina', '2026-04-29', '2026-05-03', 'm02', ['m04', 'm10', 'm13', 'm14'], 'B — D'),
-  activity('a09', 'Stara planina — Midžor', 'hiking', 'Stara planina', 'Serbia', '2026-06-13', '2026-06-13', 'm03', ['m04', 'm12', 'm14']),
-  activity('a10', 'Nevidio canyon', 'canyoning', 'Nevidio', 'Montenegro', '2026-07-18', '2026-07-19', 'm02', ['m13', 'm14']),
-  activity('a11', 'Kopaonik eMTB', 'emtb', 'Kopaonik', 'Serbia', '2026-09-05', '2026-09-06', 'm03', ['m04', 'm14']),
-  activity('a12', 'Prokletije traverse', 'hiking', 'Prokletije', 'Montenegro', '2026-10-09', '2026-10-11', 'm01', ['m12', 'm13', 'm14']),
+export const seedActivities: SeedActivity[] = [
+  { id: 'a01', title: 'Rtanj summit hike', type: 'hiking', location: 'Rtanj', countryCode: 'RS', startDate: '2025-03-22', endDate: '2025-03-22', leaderIds: ['m02'], participantIds: ['m04', 'm05', 'm06', 'm07', 'm08'] },
+  { id: 'a02', title: 'Uvac meanders', type: 'hiking', location: 'Uvac', countryCode: 'RS', startDate: '2025-05-10', endDate: '2025-05-11', leaderIds: ['m03'], participantIds: ['m04', 'm09', 'm10', 'm11'] },
+  { id: 'a03', title: 'Durmitor canyoning', type: 'canyoning', location: 'Durmitor', countryCode: 'ME', startDate: '2025-07-04', endDate: '2025-07-06', leaderIds: ['m02'], participantIds: ['m05', 'm07', 'm12'], notes: 'High water on day two; the lower section was skipped.' },
+  { id: 'a04', title: 'Dolomites ferrata week', type: 'via-ferrata', location: 'Cortina d’Ampezzo', countryCode: 'IT', startDate: '2025-08-16', endDate: '2025-08-23', leaderIds: ['m01', 'm03'], participantIds: ['m04', 'm06', 'm08', 'm12'], grade: 'C — E' },
+  { id: 'a05', title: 'Tara eMTB weekend', type: 'emtb', location: 'Tara', countryCode: 'RS', startDate: '2025-10-04', endDate: '2025-10-05', leaderIds: ['m03'], participantIds: ['m09', 'm10', 'm13'] },
+  { id: 'a06', title: 'Suva planina winter hike', type: 'hiking', location: 'Suva planina', countryCode: 'RS', startDate: '2026-01-24', endDate: '2026-01-24', leaderIds: ['m02'], participantIds: ['m04', 'm12', 'm13'] },
+  { id: 'a07', title: 'Sarajevo Ferrata vol. 1', type: 'via-ferrata', location: 'Sarajevo', countryCode: 'BA', startDate: '2026-04-17', endDate: '2026-04-19', leaderIds: ['m01'], participantIds: ['m04', 'm06', 'm12', 'm13'], grade: 'B/C — C/D' },
+  { id: 'a08', title: 'Mostar Ferrata — May Day', type: 'via-ferrata', location: 'Mostar', countryCode: 'BA', startDate: '2026-04-29', endDate: '2026-05-03', leaderIds: ['m02'], participantIds: ['m04', 'm10', 'm13', 'm14'], grade: 'B — D' },
+  { id: 'a09', title: 'Stara planina — Midžor', type: 'hiking', location: 'Stara planina', countryCode: 'RS', startDate: '2026-06-13', endDate: '2026-06-13', leaderIds: ['m03'], participantIds: ['m04', 'm12', 'm14'] },
+  { id: 'a10', title: 'Nevidio canyon', type: 'canyoning', location: 'Nevidio', countryCode: 'ME', startDate: '2026-07-18', endDate: '2026-07-19', leaderIds: ['m02'], participantIds: ['m13', 'm14'] },
+  { id: 'a11', title: 'Kopaonik eMTB', type: 'emtb', location: 'Kopaonik', countryCode: 'RS', startDate: '2026-09-05', endDate: '2026-09-06', leaderIds: ['m03'], participantIds: ['m04', 'm14'] },
+  { id: 'a12', title: 'Prokletije traverse', type: 'hiking', location: 'Prokletije', countryCode: 'ME', startDate: '2026-10-09', endDate: '2026-10-11', leaderIds: ['m01', 'm02'], participantIds: ['m12', 'm13', 'm14', 'm15'], notes: 'Meeting point: Plav, 8:00. Bring a headlamp.' },
 ]

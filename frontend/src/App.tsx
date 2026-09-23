@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
 import { AuthProvider } from './auth/AuthContext'
+import { I18nProvider, useI18n } from './i18n/I18nContext'
 import { isAuthConfigured } from './auth/cognito'
 import { HomeRedirect, RequireAuth } from './auth/guards'
 import { AppLayout } from './components/AppLayout'
@@ -33,7 +34,7 @@ const router = createBrowserRouter([
       { path: 'members', element: <RequireAuth roles={[...staff]}><MembersPage /></RequireAuth> },
       { path: 'members/:id', element: <RequireAuth roles={[...staff]}><MemberDetailPage /></RequireAuth> },
       { path: 'activities', element: <RequireAuth roles={[...staff]}><ActivitiesPage /></RequireAuth> },
-      { path: 'activities/:id', element: <RequireAuth roles={[...staff]}><ActivityDetailPage /></RequireAuth> },
+      { path: 'activities/:id', element: <ActivityDetailPage /> },
       { path: 'reports/inactive', element: <RequireAuth roles={['admin']}><InactiveReportPage /></RequireAuth> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
@@ -41,19 +42,22 @@ const router = createBrowserRouter([
 ])
 
 export default function App() {
-  if (!isAuthConfigured) {
-    return (
-      <div className="state">
-        Cognito is not configured. Set VITE_COGNITO_USER_POOL_ID and VITE_COGNITO_USER_POOL_CLIENT_ID.
-      </div>
-    )
-  }
-
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <RouterProvider router={router} />
-      </AuthProvider>
-    </QueryClientProvider>
+    <I18nProvider>
+      {isAuthConfigured ? (
+        <QueryClientProvider client={queryClient}>
+          <AuthProvider>
+            <RouterProvider router={router} />
+          </AuthProvider>
+        </QueryClientProvider>
+      ) : (
+        <NotConfigured />
+      )}
+    </I18nProvider>
   )
+}
+
+function NotConfigured() {
+  const { t } = useI18n()
+  return <div className="state">{t('state.notConfigured')}</div>
 }

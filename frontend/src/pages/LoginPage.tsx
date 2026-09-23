@@ -2,48 +2,56 @@ import { useState, type FormEvent, type ReactNode } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import { useAuth, type SignInStep } from '../auth/AuthContext'
 import { Logo } from '../components/Logo'
-import { Loading } from '../components/ui'
+import { LanguageSwitch, Loading } from '../components/ui'
+import { useI18n } from '../i18n/I18nContext'
+import type { MessageKey } from '../i18n/messages'
+import { WELCOME_KEY } from '../lib/session'
+import { usePageTitle } from '../lib/usePageTitle'
 
 type Mode = 'signIn' | 'newPassword' | 'forgot' | 'reset'
 
-const intro: Record<Mode, string> = {
-  signIn: 'Sign in to see your tours, or manage members and activities.',
-  newPassword: 'Welcome! Choose your own password to finish setting up your account.',
-  forgot: "Enter your email and we'll send you a code to reset your password.",
-  reset: 'Check your email for a code, then choose a new password.',
+const intro: Record<Mode, MessageKey> = {
+  signIn: 'login.intro.signIn',
+  newPassword: 'login.intro.newPassword',
+  forgot: 'login.intro.forgot',
+  reset: 'login.intro.reset',
 }
 
-function errorMessage(err: unknown) {
+function errorKey(err: unknown): MessageKey {
   const name = (err as { name?: string })?.name
   switch (name) {
     case 'NotAuthorizedException':
     case 'UserNotFoundException':
-      return 'Wrong email or password.'
+      return 'login.error.credentials'
     case 'InvalidPasswordException':
-      return 'Password must be at least 10 characters and include a lowercase letter and a number.'
+      return 'login.error.password'
     case 'CodeMismatchException':
-      return 'That code is not correct.'
+      return 'login.error.code'
     case 'ExpiredCodeException':
-      return 'That code has expired. Request a new one.'
+      return 'login.error.expired'
     case 'LimitExceededException':
     case 'TooManyRequestsException':
-      return 'Too many attempts. Please wait a few minutes and try again.'
+      return 'login.error.limit'
+    case 'NetworkError':
+      return 'login.error.network'
     default:
-      return (err as Error)?.message || 'Something went wrong. Please try again.'
+      return navigator.onLine ? 'login.error.generic' : 'login.error.network'
   }
 }
 
 export function LoginPage() {
   const auth = useAuth()
+  const { t } = useI18n()
   const navigate = useNavigate()
   const location = useLocation()
   const [mode, setMode] = useState<Mode>('signIn')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [code, setCode] = useState('')
-  const [notice, setNotice] = useState('')
-  const [error, setError] = useState('')
+  const [notice, setNotice] = useState<MessageKey | null>(null)
+  const [error, setError] = useState<MessageKey | null>(null)
   const [busy, setBusy] = useState(false)
+  usePageTitle(t('login.pageTitle'))
 
   if (auth.status === 'loading') return <Loading />
   if (auth.user) return <Navigate to="/" replace />
@@ -54,26 +62,35 @@ export function LoginPage() {
     setMode(next)
     setPassword('')
     setCode('')
-    setError('')
+    setError(null)
   }
 
-  const afterSignIn = (step: SignInStep) => {
-    if (step === 'done') navigate(from, { replace: true })
+  const afterSignIn = (step: SignInStep, firstPassword = false) => {
+    if (step === 'done') {
+      if (firstPassword) {
+        try {
+          sessionStorage.setItem(WELCOME_KEY, '1')
+        } catch {
+          // no welcome note then
+        }
+      }
+      navigate(from, { replace: true })
+    }
     else if (step === 'newPassword') go('newPassword')
     else {
       go('forgot')
-      setNotice('You need to reset your password before signing in.')
+      setNotice('login.notice.mustReset')
     }
   }
 
   const run = (action: () => Promise<void>) => async (e: FormEvent) => {
     e.preventDefault()
     setBusy(true)
-    setError('')
+    setError(null)
     try {
       await action()
     } catch (err) {
-      setError(errorMessage(err))
+      setError(errorKey(err))
     } finally {
       setBusy(false)
     }
@@ -82,18 +99,18 @@ export function LoginPage() {
   const forms: Record<Mode, ReactNode> = {
     signIn: (
       <form onSubmit={run(async () => afterSignIn(await auth.signIn(email, password)))} className="form">
-        <EmailField value={email} onChange={setEmail} />
-        <PasswordField label="Password" value={password} onChange={setPassword} autoComplete="current-password" />
-        <Submit busy={busy}>Sign in</Submit>
+        <EmailField invalid={error !== null} label={t('login.email')} value={email} onChange={setEmail} />
+        <PasswordField invalid={error !== null} label={t('login.password')} value={password} onChange={setPassword} autoComplete="current-password" />
+        <Submit busy={busy} busyLabel={t('login.busy')}>{t('login.submit.signIn')}</Submit>
         <button type="button" className="link-button" onClick={() => go('forgot')}>
-          Forgot password?
+          {t('login.link.forgot')}
         </button>
       </form>
     ),
     newPassword: (
-      <form onSubmit={run(async () => afterSignIn(await auth.completeNewPassword(password)))} className="form">
-        <PasswordField label="New password" value={password} onChange={setPassword} autoComplete="new-password" />
-        <Submit busy={busy}>Set password</Submit>
+      <form onSubmit={run(async () => afterSignIn(await auth.completeNewPassword(password), true))} className="form">
+        <PasswordField invalid={error !== null} label={t('login.newPassword')} hint={t('login.passwordHint')} value={password} onChange={setPassword} autoComplete="new-password" />
+        <Submit busy={busy} busyLabel={t('login.busy')}>{t('login.submit.newPassword')}</Submit>
       </form>
     ),
     forgot: (
@@ -101,14 +118,14 @@ export function LoginPage() {
         onSubmit={run(async () => {
           await auth.requestPasswordReset(email)
           go('reset')
-          setNotice('')
+          setNotice('login.notice.codeSent')
         })}
         className="form"
       >
-        <EmailField value={email} onChange={setEmail} />
-        <Submit busy={busy}>Send code</Submit>
+        <EmailField invalid={error !== null} label={t('login.email')} value={email} onChange={setEmail} />
+        <Submit busy={busy} busyLabel={t('login.busy')}>{t('login.submit.forgot')}</Submit>
         <button type="button" className="link-button" onClick={() => go('signIn')}>
-          Back to sign in
+          {t('login.link.back')}
         </button>
       </form>
     ),
@@ -117,18 +134,18 @@ export function LoginPage() {
         onSubmit={run(async () => {
           await auth.confirmPasswordReset(email, code, password)
           go('signIn')
-          setNotice('Password changed. You can sign in now.')
+          setNotice('login.notice.changed')
         })}
         className="form"
       >
         <label className="field">
-          <span>Code</span>
+          <span>{t('login.code')}</span>
           <input value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" autoComplete="one-time-code" required />
         </label>
-        <PasswordField label="New password" value={password} onChange={setPassword} autoComplete="new-password" />
-        <Submit busy={busy}>Change password</Submit>
+        <PasswordField invalid={error !== null} label={t('login.newPassword')} hint={t('login.passwordHint')} value={password} onChange={setPassword} autoComplete="new-password" />
+        <Submit busy={busy} busyLabel={t('login.busy')}>{t('login.submit.reset')}</Submit>
         <button type="button" className="link-button" onClick={() => go('forgot')}>
-          Send a new code
+          {t('login.link.resend')}
         </button>
       </form>
     ),
@@ -141,28 +158,49 @@ export function LoginPage() {
           <Logo size={48} />
           <div>
             <strong>Entropy</strong>
-            <span>Outdoor Community</span>
+            <span>{t('brand.subtitle')}</span>
           </div>
+          <LanguageSwitch className="lang-switch--dark" />
         </div>
 
         <h1>
-          Adventure. Safety. <span className="text-accent">Community.</span>
+          {t('brand.motto.1')} {t('brand.motto.2')} <span className="text-accent">{t('brand.motto.3')}</span>
         </h1>
-        <p className="login__lead">{intro[mode]}</p>
-        {notice && <p className="form__notice">{notice}</p>}
-        {error && <p className="form__error">{error}</p>}
+        <p className="login__lead">{t(intro[mode])}</p>
+        {notice && (
+          <p className="form__notice" role="status">
+            {t(notice, { email: email.trim() })}
+          </p>
+        )}
+        {error && (
+          <p id="login-error" className="form__error" role="alert">
+            {t(error)}
+          </p>
+        )}
         {forms[mode]}
       </div>
-      <p className="login__footer">Entropy always increases with time.</p>
+      <p className="login__footer">{t('brand.tagline')}</p>
     </div>
   )
 }
 
-function EmailField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+function EmailField({
+  label,
+  value,
+  onChange,
+  invalid,
+}: {
+  label: string
+  value: string
+  onChange: (v: string) => void
+  invalid: boolean
+}) {
   return (
     <label className="field">
-      <span>Email</span>
+      <span>{label}</span>
       <input
+        aria-invalid={invalid || undefined}
+        aria-describedby={invalid ? 'login-error' : undefined}
         type="email"
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -176,11 +214,15 @@ function EmailField({ value, onChange }: { value: string; onChange: (v: string) 
 
 function PasswordField({
   label,
+  hint,
   value,
   onChange,
   autoComplete,
+  invalid,
 }: {
   label: string
+  invalid: boolean
+  hint?: string
   value: string
   onChange: (v: string) => void
   autoComplete: string
@@ -188,15 +230,29 @@ function PasswordField({
   return (
     <label className="field">
       <span>{label}</span>
-      <input type="password" value={value} onChange={(e) => onChange(e.target.value)} autoComplete={autoComplete} required />
+      <input
+        aria-invalid={invalid || undefined}
+        aria-describedby={[invalid ? 'login-error' : '', hint ? `${autoComplete}-hint` : ''].filter(Boolean).join(' ') || undefined}
+        type="password"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        autoComplete={autoComplete}
+        minLength={hint ? 10 : undefined}
+        required
+      />
+      {hint && (
+        <small id={`${autoComplete}-hint`} className="field__hint">
+          {hint}
+        </small>
+      )}
     </label>
   )
 }
 
-function Submit({ busy, children }: { busy: boolean; children: ReactNode }) {
+function Submit({ busy, busyLabel, children }: { busy: boolean; busyLabel: string; children: ReactNode }) {
   return (
     <button type="submit" className="btn btn--accent" disabled={busy}>
-      {busy ? 'Please wait…' : children}
+      {busy ? busyLabel : children}
     </button>
   )
 }
