@@ -1,25 +1,37 @@
 import { Link, useNavigate, useParams } from 'react-router'
-import { useMember, useMemberActivities } from '../api/queries'
+import { useMe, useMember, useMemberActivities } from '../api/queries'
+import type { ActivityType, Member, MemberActivity } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
 import { isStaff } from '../auth/roles'
 import { Avatar, Empty, Loading, PageHeader, RoleBadge, StatTile, StatusBadge, TypeTag } from '../components/ui'
 import { activityTypeLabels, formatDate, formatRange, todayIso } from '../lib/format'
-import type { ActivityType, MemberActivity } from '../api/types'
 
-/** Used both for /members/:id (staff) and /me (any signed-in member). */
-export function MemberDetailPage({ self = false }: { self?: boolean }) {
+/** /members/:id (staff) */
+export function MemberDetailPage() {
+  const { id } = useParams()
+  const member = useMember(id!)
+  if (member.isPending) return <Loading />
+  if (!member.data) return <Empty>Member not found.</Empty>
+  return <MemberProfile member={member.data} />
+}
+
+/** /me (any signed-in member) */
+export function MyProfilePage() {
   const { user } = useAuth()
-  const params = useParams()
+  const me = useMe(user!)
+  if (me.isPending) return <Loading />
+  if (!me.data) return <Empty>Profile not found.</Empty>
+  return <MemberProfile member={me.data} self />
+}
+
+function MemberProfile({ member: m, self = false }: { member: Member; self?: boolean }) {
+  const { user } = useAuth()
   const navigate = useNavigate()
-  const id = self ? user!.id : params.id!
-  const member = useMember(id)
-  const history = useMemberActivities(id)
+  const history = useMemberActivities(m.id)
   const canOpenActivities = isStaff(user!.role)
 
-  if (member.isPending || history.isPending) return <Loading />
-  if (!member.data) return <Empty>Member not found.</Empty>
+  if (history.isPending) return <Loading />
 
-  const m = member.data
   const today = todayIso()
   const past = (history.data ?? []).filter((a) => a.startDate <= today)
   const upcoming = (history.data ?? []).filter((a) => a.startDate > today)

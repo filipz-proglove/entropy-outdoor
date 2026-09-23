@@ -712,20 +712,22 @@ a:hover {
   font-size: 0.875rem;
 }
 
-.login__demo {
-  display: grid;
-  gap: 0.5rem;
-  margin-top: 1.5rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid rgb(255 255 255 / 0.12);
-  font-size: 0.8rem;
-  color: rgb(253 250 244 / 0.65);
+.form__notice {
+  padding: 0.6rem 0.85rem;
+  border-radius: 0.65rem;
+  background: rgb(73 184 184 / 0.15);
+  color: var(--brand-ivory);
+  font-size: 0.875rem;
 }
 
-.login__demo div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
+.login__panel .form__error,
+.login__panel .form__notice {
+  margin-bottom: 1rem;
+}
+
+.login__panel .link-button {
+  justify-self: center;
+  opacity: 0.8;
 }
 
 .login__footer {

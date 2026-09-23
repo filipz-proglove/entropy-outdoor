@@ -19,7 +19,7 @@ A simple app for a mountain guiding / hiking organization:
 | Frontend hosting | **Amplify Hosting** (frontend only), connected to the GitHub repo; build spec `amplify.yml` at repo root with `appRoot: frontend`, Node 22 via `frontend/.nvmrc`. SPA rewrite rule must be added in the Amplify console. |
 | Offline | **Not now.** Later: `vite-plugin-pwa` (Workbox) for app shell; **TanStack Query** persisted to **IndexedDB** for data cache |
 | UI kit | Mantine or shadcn/ui (not decided) |
-| Auth | **Cognito** user pool; groups `admin`, `member` (maybe `guide`); frontend uses Amplify Auth library + `<Authenticator>` component |
+| Auth | **Cognito** user pool (SAM stack `entropy-backend`): email sign-in, admin-created users only (invite email with temp password), groups `admin` / `guide` / `member`, SPA client without secret (SRP). Frontend uses the Amplify Auth library (`aws-amplify/auth`) with our **own login page** (no `<Authenticator>`); pool/client IDs via `VITE_COGNITO_*` env vars. Users are created with `backend/scripts/create-user.sh`. |
 | API | **API Gateway HTTP API** with Cognito JWT authorizer, REST (no GraphQL) |
 | Backend | **Python AWS Lambda**, **one Lambda per resource** (`members`, `activities`, `reports`, …), each using **Lambda Powertools** `APIGatewayHttpResolver` for its routes; shared code (models, auth, DynamoDB access) via a layer or shared package |
 | Database | **DynamoDB**, single-table design (developer is experienced with DynamoDB) |

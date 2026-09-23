@@ -1,5 +1,5 @@
 import { seedActivities, seedMembers } from './mockData'
-import type { Activity, Member, MemberActivity } from './types'
+import type { Activity, Member, MemberActivity, Role } from './types'
 
 // In-memory stand-in for the REST API. Each function matches a planned endpoint,
 // so swapping to fetch() later only touches this file.
@@ -64,12 +64,10 @@ export const listInactiveMembers = async (since: string) =>
     .filter((m) => !m.lastActivityDate || m.lastActivityDate < since)
     .sort((a, b) => (a.lastActivityDate ?? '').localeCompare(b.lastActivityDate ?? ''))
 
-// Demo login: look a member up by email. Replaced by Cognito.
-export const findMemberByEmail = (email: string) => {
-  const seed = seedMembers.find((m) => m.email.toLowerCase() === email.trim().toLowerCase())
-  return delay(seed ? toMember(seed.id)! : null)
+// GET /me — the backend resolves the member from the JWT. The mock matches by email and
+// falls back to a bare profile for Cognito users that aren't in the demo data.
+export const getMe = async (session: { id: string; email: string; firstName: string; lastName: string; role: Role }) => {
+  const seed = seedMembers.find((m) => m.email.toLowerCase() === session.email.toLowerCase())
+  if (seed) return delay(toMember(seed.id)!)
+  return delay<Member>({ ...session, joinedAt: today, activityCount: 0 })
 }
-
-export const demoAccounts = seedMembers
-  .filter((m) => ['m01', 'm02', 'm04'].includes(m.id))
-  .map((m) => ({ email: m.email, label: `${m.firstName} (${m.role})` }))
