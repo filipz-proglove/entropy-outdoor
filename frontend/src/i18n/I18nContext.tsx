@@ -32,7 +32,8 @@ function initialLocale(): Locale {
   } catch {
     // storage unavailable
   }
-  return navigator.language.toLowerCase().startsWith('sr') ? 'sr' : 'en'
+  // Serbian unless the person has picked English before.
+  return 'sr'
 }
 
 const interpolate = (text: string, vars?: Vars) =>

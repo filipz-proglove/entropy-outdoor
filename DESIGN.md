@@ -6,11 +6,12 @@ colors:
   night-ridge: "#0e2440"
   logbook-ivory: "#fdfaf4"
   trail-sand: "#f6e2c0"
-  sun-yellow: "#f9c718"
-  ferrata-coral: "#fc463c"
-  glacier-teal: "#49b8b8"
+  sun-yellow: "#fbc558"
+  ferrata-coral: "#fb4746"
+  glacier-teal: "#3dbcb8"
   deep-teal: "#008288"
-  pine-forest: "#00713d"
+  teal-ink: "#006a6f"
+  pine-forest: "#0d784d"
   page-white: "#ffffff"
   parchment: "#f4eee4"
   slate-ink: "#495766"
@@ -18,29 +19,42 @@ colors:
 typography:
   display:
     fontFamily: "Archivo Black, system-ui, sans-serif"
-    fontSize: "clamp(1.6rem, 3vw, 2.1rem)"
-    fontWeight: 400
-    lineHeight: 1.15
-  headline:
-    fontFamily: "Archivo Black, system-ui, sans-serif"
-    fontSize: "1.15rem"
-    fontWeight: 400
-    lineHeight: 1.15
-  figure:
-    fontFamily: "Archivo Black, system-ui, sans-serif"
-    fontSize: "1.6rem"
+    fontSize: "clamp(1.75rem, 1.2rem + 1.8vw, 2.25rem)"
     fontWeight: 400
     lineHeight: 1.2
+  headline:
+    fontFamily: "Archivo Black, system-ui, sans-serif"
+    fontSize: "1.25rem"
+    fontWeight: 400
+    lineHeight: 1.2
+  figure:
+    fontFamily: "Archivo Black, system-ui, sans-serif"
+    fontSize: "1.75rem"
+    fontWeight: 400
+    lineHeight: 1.1
     fontFeature: "tnum"
+  title:
+    fontFamily: "Inter Variable, Inter, system-ui, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 600
+    lineHeight: 1.3
+    letterSpacing: "-0.005em"
   body:
-    fontFamily: "Inter, system-ui, sans-serif"
-    fontSize: "15px"
+    fontFamily: "Inter Variable, Inter, system-ui, sans-serif"
+    fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.5
+    fontFeature: "cv05"
+  small:
+    fontFamily: "Inter Variable, Inter, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.45
   label:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "Inter Variable, Inter, system-ui, sans-serif"
     fontSize: "0.75rem"
     fontWeight: 600
+    lineHeight: 1.3
     letterSpacing: "0.06em"
 rounded:
   sm: "3px"
@@ -59,7 +73,7 @@ components:
     rounded: "{rounded.md}"
     padding: "0.75rem 1.4rem"
   button-accent-hover:
-    backgroundColor: "#e8b70b"
+    backgroundColor: "#f5b43c"
   button-primary:
     backgroundColor: "{colors.summit-navy}"
     textColor: "{colors.logbook-ivory}"
@@ -99,7 +113,7 @@ components:
 
 The app is the community's logbook: navy covers, warm ivory pages, and entries that are exact, legible and permanent. Every screen is a page in that book. A member's profile is their chapter, a tour is an entry with its date, route, grade and the people who signed it, and a guide's record is the countersignature. The system exists to make that record easy to read and hard to get wrong.
 
-It is crisp and technical in how it is built, and warm in what it carries. Structure comes from thin birch-coloured rules, tight 3–6px corners and aligned numerals, like a well-ruled page or an instrument panel. Warmth comes from the brand the community already has on entropycommunity.com: summit navy, sun yellow, the ivory paper, and the heavy Archivo Black lettering. Density is moderate. It suits people scanning a table of members, and it still reads well on a phone at a trailhead.
+It is crisp and technical in how it is built, and warm in what it carries. Structure comes from thin birch-coloured rules, tight 3–6px corners and aligned numerals, like a well-ruled page or an instrument panel. Warmth comes from the brand the community already has: the Entropija badge (docs/images/entropy-logo.jpg), whose sun gold, glacier teal, pine green and coral the palette is sampled from, and the navy, ivory and heavy Archivo Black lettering of entropycommunity.com. Every surface is a flat colour; there are no gradients anywhere. Density is moderate. It suits people scanning a table of members, and it still reads well on a phone at a trailhead.
 
 **Key Characteristics:**
 - Navy structure (sidebar, primary actions) framing ivory working pages.
@@ -107,24 +121,26 @@ It is crisp and technical in how it is built, and warm in what it carries. Struc
 - Thin 1px borders do the separating; soft floating shadows are not part of the system.
 - Tight corners: 3px for small labels and controls, 6px for buttons, inputs and panels.
 - Terrain colour-coding (via ferrata, hiking, canyoning, eMTB) as wayfinding.
+- The real Entropija badge in the corner of every screen, and flat colour everywhere: no gradients.
 
 ## Colors
 
-A mountain palette: deep navy and warm paper, with sun yellow as the community's signature warmth and four terrain hues for wayfinding.
+A mountain palette taken from the Entropija badge: deep navy and warm paper, sun gold as the community's signature warmth, and the badge's teal, green and coral as terrain hues. Text colours come from ink tokens that pass 4.5:1 on white, ivory and their own tint; raw hex values stay in the token block.
 
 ### Primary
 - **Summit Navy** (`summit-navy`): the covers of the logbook. Sidebar, primary buttons, active filter chips, admin badges, and all body text on light surfaces.
-- **Sun Yellow** (`sun-yellow`): the community's signature. Main call-to-action buttons, the active navigation item, highlighted words in headlines, and text selection. It may be used wherever warmth helps, but never as body-text colour on a light surface, where it fails contrast.
+- **Sun Gold** (`sun-yellow`): the badge's sun and wordmark bar. Accent buttons on navy, the active navigation item, the marker stroke under a highlighted word, and text selection. It may be used wherever warmth helps, but never as text colour on a light surface, where it fails contrast; on light surfaces it appears as a fill or a marker underline.
 
 ### Secondary
-- **Deep Teal** (`deep-teal`): links, focus rings and form controls (`accent-color`), and emphasised figures such as numbers on a profile.
-- **Night Ridge** (`night-ridge`): the step above navy. Primary-button hover and the logo tile on navy surfaces.
+- **Teal Ink** (`teal-ink`): links and teal text (canyoning tag, New and Upcoming badges): 6.1:1 on ivory.
+- **Deep Teal** (`deep-teal`): focus rings and form controls (`accent-color`); not used for text.
+- **Night Ridge** (`night-ridge`): the step above navy, for primary-button hover.
 
 ### Tertiary (terrain hues)
 Each tour type has its own colour, always used as a light tint behind darker text of the same hue:
 - **Ferrata Coral** (`ferrata-coral`): via ferrata. Tint at 12%, text in a darkened coral (#b82219). Also the inactive-member badge.
 - **Pine Forest** (`pine-forest`): hiking, and the active-member badge.
-- **Glacier Teal** (`glacier-teal`) / Deep Teal: canyoning and the "upcoming" badge; text in #006a6f.
+- **Glacier Teal** (`glacier-teal`) / Deep Teal: canyoning and the "upcoming" badge; text in Teal Ink.
 - **Summit Navy** at 8%: eMTB.
 
 ### Neutral
@@ -138,24 +154,31 @@ Each tour type has its own colour, always used as a light tint behind darker tex
 ### Named Rules
 **The Tinted Terrain Rule.** Terrain and status colours appear as a 10–18% tint with same-hue dark text, never as solid fills with white text. The four terrain hues must stay distinguishable from each other and from the status badges.
 
-**The Paper and Cover Rule.** Navy is for structure (the covers); ivory and white are for content (the pages). Never set long-form content on navy, except on the sign-in panel.
+**The Paper and Cover Rule.** Navy is for structure (the covers); ivory and white are for content (the pages). Never set long-form content on navy. The sign-in screen is the rule made literal: an ivory page on a navy cover.
+
+**The Flat Colour Rule.** No gradients: not on backgrounds, buttons, avatars or text. Emphasis comes from a solid fill, a tint, or a marker underline.
 
 ## Typography
 
 **Display Font:** Archivo Black (with system-ui, sans-serif)
-**Body Font:** Inter (with system-ui, sans-serif)
+**Body Font:** Inter, variable with optical sizing (with system-ui, sans-serif)
 
-**Character:** Archivo Black is the mountain-poster voice of the public site: heavy, upright, confident. Inter carries the record: neutral, very legible, with good numerals. The pairing puts brand in the headings and precision in the entries.
+**Character:** Archivo Black is the mountain-poster voice of the public site: heavy, upright, confident. Inter carries the record: neutral, very legible, with good numerals. The pairing is the public site's own (Archivo Black + Inter), so the app reads as the same organization. Both are self-hosted from the app's bundle (no requests to Google, for GDPR). Inter uses its optical-size axis and the `cv05` alternate (a lowercase l with a tail), so I, l and 1 differ in names like Ilić and in email addresses.
 
 ### Hierarchy
-- **Display** (Archivo Black 400, clamp(1.6rem, 3vw, 2.1rem), 1.15): page titles ("Members", a member's name, a tour title).
-- **Headline** (Archivo Black 400, 1.15rem, 1.15): card and section headers ("Activity history", "Participants").
-- **Figure** (Archivo Black 400, 1.6rem, 1.2, tabular numerals): the key number in a stat tile.
-- **Body** (Inter 400/600, 15px, 1.5): table cells, lists, forms, descriptions. Names and titles in rows are Inter 600.
-- **Label** (Inter 600, 0.75rem, +0.06em, uppercase): table column headers, stat-tile labels, fact labels (Email, Phone, Member since).
+Seven roles and no in-between sizes.
+- **Display** (Archivo Black 400, clamp(1.75rem, 1.2rem + 1.8vw, 2.25rem), 1.2, balanced): page titles and the sign-in motto.
+- **Heading** (Archivo Black 400, 1.25rem, 1.2): card, section and season headers.
+- **Figure** (Archivo Black 400, 1.75rem, 1.1, tabular numerals): the number in a stat tile.
+- **Title** (Inter 600, 1.125rem, 1.3, -0.005em): a tour's title in a logbook entry.
+- **Body** (Inter 400/600, 1rem, 1.5): table cells, lists, forms, buttons. Names and links are 600.
+- **Small** (Inter 400–600, 0.875rem, 1.45): secondary text, meta lines, hints, chips, small buttons, notices.
+- **Label** (Inter 600, 0.75rem, 1.3, +0.06em, uppercase): column headers, stat and fact labels, the sidebar subtitle. Tags and badges use the same size without uppercase (+0.01em).
 
 ### Named Rules
 **The Aligned Figures Rule.** Every number that is compared with another number (counts, dates in tables, stat figures) uses tabular numerals and is right-aligned in numeric columns.
+
+**The No In-Between Rule.** Only the seven role sizes exist. If a new element seems to need 0.8rem or 0.9rem, it belongs to Small or Body.
 
 **The One Heavy Voice Rule.** Archivo Black is used only for titles, section headers and figures, never for body text, buttons or labels.
 
@@ -167,14 +190,14 @@ An app shell: a fixed 260px navy sidebar on the left, and a fluid main column (p
 - **Two-column sections** (dashboard lists) split 1fr 1fr from 1000px up and stack below that.
 - **At 860px and below**, the sidebar becomes a navy top bar with a menu toggle, and the nav and user block open under it.
 - **Tables** scroll horizontally inside their card rather than squeezing columns; names and dates don't wrap.
-- **Sign-in** is a single centred 420px navy panel on the hero gradient (teal → forest → navy, with a sun-yellow glow at the top right).
+- **Sign-in** is a flat navy page (the cover) with the Entropija badge and SR/EN switch in a top bar, a centred 440px ivory panel (the page) holding the motto and form, and the tagline at the bottom.
 
 ## Elevation & Depth
 
-Flat by default. Depth comes from tone and lines: ivory page → white card → parchment header, separated by 1px Birch Line borders. The only real shadow belongs to the sign-in panel, which floats over the hero gradient.
+Flat by default. Depth comes from tone and lines: ivory page → white card → parchment header, separated by 1px Birch Line borders. There are no floating shadows in the current screens.
 
 ### Shadow Vocabulary
-- **Overlay** (`box-shadow: 0 24px 48px -16px rgb(0 0 0 / 0.45)`): the sign-in panel. Future dialogs and popovers use the same shadow.
+- **Overlay** (`box-shadow: 0 24px 48px -16px rgb(0 0 0 / 0.45)`): reserved for future dialogs and popovers.
 - **Focus** (`box-shadow: 0 0 0 2px <page background>, 0 0 0 4px #008288`): the keyboard focus ring on every interactive element.
 
 ### Named Rules
@@ -189,19 +212,20 @@ Tight, engineered corners. 3px (`rounded.sm`) for small things: tags, badges, fi
 ### Buttons
 Crisp and solid, with no lift or bounce.
 - **Shape:** gently squared (6px), 0.75rem × 1.4rem padding; the small size is 0.5rem × 1rem at 0.875rem.
-- **Accent:** Sun Yellow with Summit Navy text, for the main action on a screen (Sign in, Set password).
+- **Accent:** Sun Gold with Summit Navy text, for the main action on a navy surface (the welcome note).
+- **Primary:** also the main action on light surfaces, including Sign in and Set password on the ivory sign-in panel.
 - **Primary:** Summit Navy with Ivory text, for secondary but important actions (Email all, Sign up).
-- **Hover / Focus:** the background darkens one step (Accent → #e8b70b, Primary → Night Ridge) over 150ms ease-out, and keyboard focus shows the teal focus ring. Disabled buttons drop to 60% opacity.
+- **Hover / Focus:** the background darkens one step (Accent → #f5b43c, Primary → Night Ridge) over 150ms ease-out, and keyboard focus shows the teal focus ring. Disabled buttons drop to 60% opacity.
 - **Link button:** underlined inline text for low-emphasis actions (Sign out, Forgot password?).
 
 ### Chips (filters)
-- **Style:** white, 1px Birch Line border, 3px corners, Inter 500 at 0.85rem.
+- **Style:** white, 1px Birch Line border, 3px corners, Inter 500 at 0.875rem.
 - **State:** the active chip turns Summit Navy with Ivory text and sets `aria-pressed`.
 - **Use:** the primary single-choice filter on a list is a chip row with at most 5 options (member status, tour type, inactivity period). Secondary filters are a dropdown with a visible label beside it (Role, When). Filters and sort order live in the URL so they survive going back.
 
 ### Tags & Badges
 - **Tags** mark the terrain (Via ferrata, Hiking, Canyoning, eMTB) and follow the Tinted Terrain Rule.
-- **Badges** mark role (Admin: solid navy; Guide: sun-yellow tint with dark amber text #6b5200; Member/Participant: parchment) and membership status (Active: forest tint; New: glacier-teal tint; Inactive: coral tint). Upcoming tours use the teal tint too. Status is an organizer's lens: it is never shown to members about themselves.
+- **Badges** mark role (Admin: solid navy; Guide: sun-gold tint with amber ink (#5c4600); Member/Participant: parchment) and membership status (Active: forest tint; New: glacier-teal tint; Inactive: coral tint). Upcoming tours use the teal tint too. Status is an organizer's lens: it is never shown to members about themselves.
 - Both use Inter 600 at 0.75rem, 3px corners and tight padding (0.15rem × 0.5rem), and never wrap.
 
 ### Cards / Containers
@@ -219,15 +243,15 @@ The staff's working surface. Parchment header row in the uppercase Label style; 
 ### Inputs / Fields
 - **Style:** white, 1px Birch Line border, 6px corners, 2.6rem minimum height, 16px text so iOS doesn't zoom when a field is focused; the label above is Inter 600 at 0.875rem, with an optional 0.8rem hint below the field.
 - **Focus:** the border turns Deep Teal and the focus ring appears.
-- **Error:** the message sits above the form in a light coral (#ff8a84) on the navy sign-in panel. Notices use a glacier-teal tint.
+- **Error:** the message sits above the form on a coral tint in coral ink, tied to the fields with `aria-describedby`. Notices use a teal tint in Teal Ink.
 
 ### Navigation
-- **Style:** a navy sidebar with the logo tile and the "Entropy / Outdoor Community" wordmark at the top, the nav list in the middle, and the signed-in person (avatar, name, role, Sign out) pinned at the bottom.
+- **Style:** a navy sidebar with the Entropija badge (60px wide) and an "Outdoor Community" label at the top, the nav list in the middle, and the signed-in person (avatar, name, role, Sign out) pinned at the bottom.
 - **States:** default items in Ivory at 75%; hover gets a 6% white wash; the active item is Sun Yellow text on a 15% sun-yellow wash, weight 600.
 - **Mobile:** collapses into a top bar with a three-line menu toggle.
 
 ### Logbook Entry (signature)
-How a member sees their own tours, instead of a table. A 9rem date column (tabular, Slate Ink) beside the entry: the tour title in Inter 700, a meta line with the terrain tag, place and country, and a crew line with overlapping 26px initials (2px white ring, "+n" after five) and "Guide: …" or "You guided". Entries sit in a white panel per season with a parchment header ("Autumn 2026" plus "3 tours · 5 days"). The next tour sits above everything in a navy-outlined panel with a navy "Next up" label strip in sun-yellow type. With no tours yet, a dashed-border panel says the logbook starts with the first tour.
+How a member sees their own tours, instead of a table. A 9rem date column (tabular, Slate Ink) beside the entry: the tour title in the Title role, a meta line with the terrain tag, place and country, and a crew line with overlapping 26px initials (2px white ring, "+n" after five) and "Guide: …" or "You guided". Entries sit in a white panel per season with a parchment header ("Autumn 2026" plus "3 tours · 5 days"). The next tour sits above everything in a navy-outlined panel with a navy "Next up" label strip in sun-yellow type. With no tours yet, a dashed-border panel says the logbook starts with the first tour.
 
 ### Guide Logbook
 The printable record of tours a guide led: a card with Dates, Tour (with terrain tag), Place, Grade, Days, Participants and Co-guides, a parchment totals row, and a "Generated on" line. The Print button prints only this card, on plain white, with the guide's name added to the title. When demo data is in use, the demo notice is inside the card, so it is printed too.
@@ -238,8 +262,11 @@ While the app runs on made-up data, a sun-yellow tint strip with dark amber text
 ### Language Switch
 A compact SR | EN segmented control (3px corners, 1px border, 0.75rem uppercase labels). The active language is filled: navy on light surfaces, a sun-yellow wash on navy. It sits in the sidebar's user block and at the top right of the sign-in panel, so the language can be changed before signing in.
 
+### Logo
+The real Entropija badge, cropped from docs/images/entropy-logo.jpg, with 3px corners: 60px wide in the sidebar and 88px on the sign-in bar, always on navy. Never redrawn, recoloured or placed on a tint. The badge is too detailed below about 48px, so the favicon and home-screen icon use a simple mark instead: a navy tile with a sun-gold peak and ivory snowcap (frontend/public/favicon.svg).
+
 ### Avatar (signature)
-A circle with the person's initials in Inter 700 on Trail Sand. On the profile header it grows to 64px and switches to the hero gradient with Ivory initials: the person's page in the logbook.
+A circle with the person's initials in Inter 700 on Trail Sand (at least 11px text). On the profile header it grows to 64px and becomes solid navy with Sun Gold initials.
 
 ## Do's and Don'ts
 
@@ -254,6 +281,8 @@ A circle with the person's initials in Inter 700 on Trail Sand. On the profile h
 - **Do** keep all copy translatable. Serbian and English are equal, and Serbian names (č, ć, đ, š, ž) must never be clipped or wrap awkwardly.
 
 ### Don't:
+- **Don't** use gradients, including subtle ones behind hero areas, buttons or avatars.
+- **Don't** load fonts from Google's servers; use the self-hosted packages.
 - **Don't** use pill-shaped buttons, chips or badges; that was the previous look and has been replaced.
 - **Don't** lift elements on hover (`translateY`); state changes are colour changes.
 - **Don't** put sun-yellow text on white or ivory; it fails contrast. Yellow is a fill or a highlight on navy.

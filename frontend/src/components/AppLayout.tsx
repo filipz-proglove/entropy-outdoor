@@ -82,11 +82,8 @@ export function AppLayout() {
       <aside className={`sidebar ${menuOpen ? 'is-open' : ''} ${compact ? 'sidebar--compact' : ''}`}>
         <div className="sidebar__top">
           <div className="sidebar__brand">
-            <Logo />
-            <div>
-              <strong>Entropy</strong>
-              <span>{t('brand.subtitle')}</span>
-            </div>
+            <Logo width={60} alt="Entropija" />
+            <span className="sidebar__subtitle">{t('brand.subtitle')}</span>
           </div>
           {!compact && (
             <button

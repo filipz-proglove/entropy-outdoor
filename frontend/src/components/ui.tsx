@@ -40,7 +40,7 @@ export function Avatar({ firstName, lastName, size = 36 }: { firstName: string; 
   // Array.from keeps multi-code-unit letters (e.g. emoji) intact.
   const initials = [firstName, lastName].map((n) => Array.from(n.trim())[0] ?? '').join('').toUpperCase()
   return (
-    <span className="avatar" style={{ width: size, height: size, fontSize: size * 0.38 }} aria-hidden="true">
+    <span className="avatar" style={{ width: size, height: size, fontSize: Math.max(11, Math.round(size * 0.4)) }} aria-hidden="true">
       {initials || '?'}
     </span>
   )

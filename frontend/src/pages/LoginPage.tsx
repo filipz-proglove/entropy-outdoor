@@ -153,32 +153,34 @@ export function LoginPage() {
 
   return (
     <div className="login">
-      <div className="login__panel">
+      <header className="login__bar">
         <div className="login__brand">
-          <Logo size={48} />
-          <div>
-            <strong>Entropy</strong>
-            <span>{t('brand.subtitle')}</span>
-          </div>
-          <LanguageSwitch className="lang-switch--dark" />
+          <Logo width={88} alt="Entropija" />
+          <span className="login__subtitle">{t('brand.subtitle')}</span>
         </div>
+        <LanguageSwitch className="lang-switch--dark" />
+      </header>
 
-        <h1>
-          {t('brand.motto.1')} {t('brand.motto.2')} <span className="text-accent">{t('brand.motto.3')}</span>
-        </h1>
-        <p className="login__lead">{t(intro[mode])}</p>
-        {notice && (
-          <p className="form__notice" role="status">
-            {t(notice, { email: email.trim() })}
-          </p>
-        )}
-        {error && (
-          <p id="login-error" className="form__error" role="alert">
-            {t(error)}
-          </p>
-        )}
-        {forms[mode]}
-      </div>
+      <main className="login__main">
+        <div className="login__panel">
+          <h1>
+            {t('brand.motto.1')} {t('brand.motto.2')} <span className="marker">{t('brand.motto.3')}</span>
+          </h1>
+          <p className="login__lead">{t(intro[mode])}</p>
+          {notice && (
+            <p className="form__notice" role="status">
+              {t(notice, { email: email.trim() })}
+            </p>
+          )}
+          {error && (
+            <p id="login-error" className="form__error" role="alert">
+              {t(error)}
+            </p>
+          )}
+          {forms[mode]}
+        </div>
+      </main>
+
       <p className="login__footer">{t('brand.tagline')}</p>
     </div>
   )
@@ -251,7 +253,7 @@ function PasswordField({
 
 function Submit({ busy, busyLabel, children }: { busy: boolean; busyLabel: string; children: ReactNode }) {
   return (
-    <button type="submit" className="btn btn--accent" disabled={busy}>
+    <button type="submit" className="btn btn--primary" disabled={busy}>
       {busy ? busyLabel : children}
     </button>
   )
