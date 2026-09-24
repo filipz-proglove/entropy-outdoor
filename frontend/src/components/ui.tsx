@@ -51,9 +51,9 @@ export function Crew({ names, max = 5 }: { names: string[]; max?: number }) {
   const shown = names.slice(0, max)
   return (
     <span className="crew" aria-hidden="true">
-      {shown.map((n) => {
+      {shown.map((n, i) => {
         const [first = '', ...rest] = n.split(' ')
-        return <Avatar key={n} firstName={first} lastName={rest.join(' ')} size={26} />
+        return <Avatar key={`${i}-${n}`} firstName={first} lastName={rest.join(' ')} size={26} />
       })}
       {names.length > max && <span className="crew__more">+{names.length - max}</span>}
     </span>
@@ -163,7 +163,7 @@ export function ResultCount({ shown, total }: { shown: number; total: number }) 
   )
 }
 
-export function DemoBanner() {
+export function DemoBanner({ onReset }: { onReset?: () => void }) {
   const { t } = useI18n()
   if (!isDemoData) return null
   return (
@@ -172,7 +172,12 @@ export function DemoBanner() {
         <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
         <path d="M8 4.5v4.5M8 11v.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
       </svg>
-      {t('demo.banner')}
+      <span className="demo-banner__text">{t('demo.banner')}</span>
+      {onReset && (
+        <button type="button" className="link-button demo-banner__reset" onClick={onReset}>
+          {t('demo.reset')}
+        </button>
+      )}
     </div>
   )
 }

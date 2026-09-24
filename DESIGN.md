@@ -259,6 +259,21 @@ The printable record of tours a guide led: a card with Dates, Tour (with terrain
 ### Demo Strip
 While the app runs on made-up data, a sun-yellow tint strip with dark amber text (#5c4600) and a drawn info icon sits at the top of every page, and the browser title starts with "Demo". It never goes away while demo data is in use.
 
+### Forms
+A white card on the ivory page with a responsive two-column grid (fields at least 240px wide; title, type and notes span the full width). Each field is label (Small, 600) → control → error (coral ink, 600) → hint (Small, Slate Ink), wired with `aria-describedby`; optional fields say so after the label instead of marking required ones. Invalid controls get a coral-ink border; a coral-tint alert above the actions says that fields need attention. Actions sit bottom-left: Primary "Save", Ghost "Cancel". Single choices with few options (tour type) are chip-style radios.
+
+### Member Picker
+For choosing guides and participants: selected people as navy 3px chips with a drawn × (click to remove), a search field that ignores diacritics, and a scrollable 16rem checkbox list of initials, name and email. Checked rows get a teal tint.
+
+### Confirmation Dialog
+Native `<dialog>` (focus trapped, Escape cancels, focus starts on Cancel), 440px, 6px corners, the overlay shadow over a 55% navy backdrop. Used only for deleting a tour, archiving a member and erasing personal data. Destructive confirms use the Danger button (solid coral ink, white text).
+
+### Money
+Amounts are tabular, weight 600, never wrapped: "25 €" / "25,50 €" in Serbian, "€25" / "€25.50" in English. Owed amounts are coral ink; settled shows a muted dash. A member's own debt is a coral-tint panel at the top of their logbook listing each unpaid tour: stated plainly, not alarming. Staff edit payments inline in the tour's payments table (amount paid, optional personal price) with a one-click "Mark paid".
+
+### Save Confirmation
+After a save or delete, a forest-tint strip with a drawn check ("Tour saved.") appears at the top of the next page and is announced politely; it disappears on the next navigation.
+
 ### Language Switch
 A compact SR | EN segmented control (3px corners, 1px border, 0.75rem uppercase labels). The active language is filled: navy on light surfaces, a sun-yellow wash on navy. It sits in the sidebar's user block and at the top right of the sign-in panel, so the language can be changed before signing in.
 
@@ -278,6 +293,8 @@ A circle with the person's initials in Inter 700 on Trail Sand (at least 11px te
 - **Do** give every interactive element the teal focus ring, and make clickable rows contain a real link.
 - **Do** keep touch targets at least 44px on touch devices (chips, SR/EN buttons, the menu toggle, link buttons).
 - **Do** show the demo strip whenever data isn't real, and keep status labels (Active / New / Inactive) out of a member's view of themselves.
+- **Do** show owed money in coral ink and only to staff or to the person who owes it.
+- **Do** confirm only destructive or hard-to-undo actions with a dialog; everything else saves directly with a save confirmation.
 - **Do** keep all copy translatable. Serbian and English are equal, and Serbian names (č, ć, đ, š, ž) must never be clipped or wrap awkwardly.
 
 ### Don't:

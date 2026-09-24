@@ -2,13 +2,15 @@ import { Link } from 'react-router'
 import type { MemberActivity } from '../api/types'
 import { useI18n } from '../i18n/I18nContext'
 import { seasonOf, tourDays } from '../lib/format'
+import { personName } from '../lib/people'
 import { Crew, TypeTag } from './ui'
 
 /** One tour as a logbook entry: when, where, who guided, who came along. */
 export function TourEntry({ entry: a, memberId }: { entry: MemberActivity; memberId: string }) {
   const { t, tn, formatRange, formatList, countryName } = useI18n()
-  const guides = a.participants.filter((p) => p.role === 'leader' && p.memberId !== memberId).map((p) => p.name)
-  const others = a.participants.filter((p) => p.memberId !== memberId).map((p) => p.name)
+  const name = (p: (typeof a.participants)[number]) => personName(p, t('member.erased'))
+  const guides = a.participants.filter((p) => p.role === 'leader' && p.memberId !== memberId).map(name)
+  const others = a.participants.filter((p) => p.memberId !== memberId).map(name)
 
   return (
     <article className="entry">

@@ -13,31 +13,29 @@ import {
   type SortDir,
 } from '../components/ui'
 import { useI18n } from '../i18n/I18nContext'
+import { useAuth } from '../auth/AuthContext'
 import { memberStatus, type MemberStatus } from '../lib/format'
+import { matchesName } from '../lib/search'
 import { useUrlState } from '../lib/useUrlState'
 
 const roles: Role[] = ['admin', 'guide', 'member']
 const statuses: MemberStatus[] = ['active', 'new', 'inactive']
-type SortKey = 'name' | 'activities' | 'last'
-
-// Case- and diacritic-insensitive, so both "djordjevic" and "dordevic" find "Đorđević".
-const fold = (s: string, dj: string) =>
-  s.toLowerCase().replace(/đ/g, dj).normalize('NFD').replace(/[̀-ͯ]/g, '')
-
-const matches = (text: string, query: string) =>
-  ['d', 'dj'].some((dj) => fold(text, dj).includes(fold(query, dj)))
+type StatusFilter = MemberStatus | 'archived' | 'all'
+type SortKey = 'name' | 'activities' | 'last' | 'owes'
 
 export function MembersPage() {
-  const members = useMembers()
+  const { user } = useAuth()
+  const isAdmin = user!.role === 'admin'
   const navigate = useNavigate()
-  const { t, tn, locale, formatDate, formatNumber } = useI18n()
+  const { t, tn, locale, formatDate, formatNumber, formatMoney } = useI18n()
 
   // Filters and sorting live in the URL, so they survive opening a member and coming back.
   const [params] = useSearchParams()
   const update = useUrlState()
   const query = params.get('q') ?? ''
   const role = (params.get('role') ?? 'all') as Role | 'all'
-  const status = (params.get('status') ?? 'all') as MemberStatus | 'all'
+  const status = (params.get('status') ?? 'all') as StatusFilter
+  const members = useMembers({ archived: status === 'archived' })
   const sort = (params.get('sort') ?? 'name') as SortKey
   const dir = (params.get('dir') ?? 'asc') as SortDir
 
@@ -51,7 +49,9 @@ export function MembersPage() {
         ? a.activityCount - b.activityCount
         : sort === 'last'
           ? (a.lastActivityDate ?? '').localeCompare(b.lastActivityDate ?? '')
-          : byName
+          : sort === 'owes'
+            ? a.balanceCents - b.balanceCents
+            : byName
     return (dir === 'asc' ? diff : -diff) || byName
   }
 
@@ -59,7 +59,14 @@ export function MembersPage() {
     <>
       <PageHeader
         title={t('members.title')}
-        subtitle={members.data && tn('members.subtitle', members.data.length)}
+        subtitle={members.data && status !== 'archived' && tn('members.subtitle', members.data.length)}
+        actions={
+          isAdmin && (
+            <Link to="/members/new" className="btn btn--primary btn--sm">
+              {t('member.add')}
+            </Link>
+          )
+        }
       />
 
       <div className="toolbar">
@@ -72,7 +79,7 @@ export function MembersPage() {
           onChange={(e) => update({ q: e.target.value })}
         />
         <div className="chips" role="group" aria-label={t('members.filterStatus')}>
-          {(['all', ...statuses] as const).map((s) => (
+          {(['all', ...statuses, ...(isAdmin ? (['archived'] as const) : [])] as const).map((s) => (
             <button
               key={s}
               type="button"
@@ -103,9 +110,10 @@ export function MembersPage() {
           const rows = data
             .filter(
               (m) =>
-                (!q || matches(`${m.firstName} ${m.lastName} ${m.email}`, q)) &&
+                !m.erased &&
+                (!q || matchesName(`${m.firstName} ${m.lastName} ${m.email}`, q)) &&
                 (role === 'all' || m.role === role) &&
-                (status === 'all' || memberStatus(m) === status),
+                (status === 'all' || status === 'archived' || memberStatus(m) === status),
             )
             .sort(compare)
           return (
@@ -129,6 +137,9 @@ export function MembersPage() {
                           {t('members.col.last')}
                         </SortableTh>
                         <th>{t('members.col.status')}</th>
+                        <SortableTh column="owes" sort={sort} dir={dir} onSort={onSort} numeric>
+                          {t('money.owes')}
+                        </SortableTh>
                       </tr>
                     </thead>
                     <tbody>
@@ -155,7 +166,18 @@ export function MembersPage() {
                             {formatDate(m.lastActivityDate)}
                           </td>
                           <td data-label={t('members.col.status')}>
-                            <StatusBadge member={m} />
+                            {m.archived ? (
+                              <span className="badge badge--member">{t('status.archived')}</span>
+                            ) : (
+                              <StatusBadge member={m} />
+                            )}
+                          </td>
+                          <td data-label={t('money.owes')} className="num">
+                            {m.balanceCents > 0 ? (
+                              <span className="money money--owed">{formatMoney(m.balanceCents)}</span>
+                            ) : (
+                              '—'
+                            )}
                           </td>
                         </tr>
                       ))}

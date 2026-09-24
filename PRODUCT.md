@@ -38,13 +38,15 @@ This is not a booking or ticketing platform and not an agency tool. It is the co
 
 ## Capabilities and Constraints
 
-- **Roles:** member (reads own profile and tour history), guide (creates and edits tours, adds participants), admin (manages members, runs reports). A participant on a tour is either the leader or a participant.
+- **Roles:** member (reads own profile, tour history and what they owe), guide (creates and edits tours, manages participants, records payments), admin (everything, including creating, editing, archiving and erasing members, deleting tours, and the inactive-members report). On a tour a person is either a guide (leader; several per tour are possible) or a participant.
+- **Payments:** amounts are in **EUR**, stored as integer cents. A tour has an optional price per participant; guides never pay. Each participant has an amount paid and an optional personal price (discount). What someone owes = price − paid, never negative, summed across tours (upcoming tours included). Staff see and edit payments per tour and see an outstanding-payments report; members see only their own balance, never other people's amounts. How members actually pay (bank transfer, cash) is not recorded yet.
+- **Members lifecycle:** removing a member archives them (hidden from lists and reports; tours and payments kept; can be restored). A separate GDPR erasure removes name, email and phone for good while keeping anonymised tour and payment records.
 - **Tour types:** via ferrata (graded, e.g. B to F), hiking & trekking, canyoning, eMTB.
 - **Reports:** members inactive for a chosen period (e.g. 3, 6, 12 or 24 months), as leads for re-engagement.
 - **Languages:** Serbian and English, matching the public website's SR/EN switch. Every user-facing string must be translatable. Serbian names contain diacritics (č, ć, đ, š, ž).
 - **Privacy:** members are in Serbia and the EU, so GDPR applies. Data is hosted in AWS `eu-west-1`. Members see only their own data.
 - **Scale:** several hundred users, up to ~2,000.
-- **Undecided:** offline support (reads, possibly writes) and GPX or photo uploads per tour.
+- **Undecided:** offline support (reads, possibly writes), GPX or photo uploads per tour, payment methods/receipts, and whether creating a member should automatically send a sign-in invitation (planned with the backend).
 
 ## Brand Commitments
 
@@ -55,7 +57,8 @@ This is not a booking or ticketing platform and not an agency tool. It is the co
 ## Evidence on Hand
 
 - **A real member list** exists as an export and can be imported. It is not in the repository yet.
-- There is **no** importable tour history, and no logo file or tour photos in the repository. The member names, tours and dates currently in `frontend/src/api/mockData.ts` are made up for demo purposes and must never be presented as real.
+- **The Entropija logo** (badge with the "ENTROPIJA" wordmark): `docs/images/entropy-logo.jpg`, 370×255 JPEG.
+- There is **no** importable tour history and no tour photos in the repository. The member names, tours and dates currently in `frontend/src/api/mockData.ts` are made up for demo purposes and must never be presented as real.
 - Do not invent member counts, tour statistics, testimonials or certifications.
 
 ## Product Principles
@@ -63,5 +66,6 @@ This is not a booking or ticketing platform and not an agency tool. It is the co
 1. **The record is the product.** Accurate, complete data beats features. Entering or correcting a tour or member must be quicker than updating the old spreadsheet.
 2. **Every member is a person, not a row.** Show people their own story (where they went, with whom, what's next) so the app feels like belonging, not administration.
 3. **Safety and accountability are visible.** Who led a tour, and the guides' record, are first-class facts, not metadata.
-4. **Quiet members matter.** Make it easy to notice who hasn't been out in a while and to reach out.
-5. **Two languages, one experience.** Serbian and English are equal; nothing ships in only one.
+4. **Money is stated plainly and privately.** A member always knows what they owe and for which tour; nobody else's amounts are shown to them.
+5. **Quiet members matter.** Make it easy to notice who hasn't been out in a while and to reach out.
+6. **Two languages, one experience.** Serbian and English are equal; nothing ships in only one.

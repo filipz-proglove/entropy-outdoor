@@ -43,19 +43,23 @@ export interface SeedActivity {
   participantIds: string[]
   grade?: string
   notes?: string
+  /** Price per participant in cents; omitted = free */
+  priceCents?: number
+  /** Participants who haven't paid in full: memberId → cents paid so far. Everyone else paid. */
+  unpaid?: Record<string, number>
 }
 
 export const seedActivities: SeedActivity[] = [
-  { id: 'a01', title: 'Rtanj summit hike', type: 'hiking', location: 'Rtanj', countryCode: 'RS', startDate: '2025-03-22', endDate: '2025-03-22', leaderIds: ['m02'], participantIds: ['m04', 'm05', 'm06', 'm07', 'm08'] },
-  { id: 'a02', title: 'Uvac meanders', type: 'hiking', location: 'Uvac', countryCode: 'RS', startDate: '2025-05-10', endDate: '2025-05-11', leaderIds: ['m03'], participantIds: ['m04', 'm09', 'm10', 'm11'] },
-  { id: 'a03', title: 'Durmitor canyoning', type: 'canyoning', location: 'Durmitor', countryCode: 'ME', startDate: '2025-07-04', endDate: '2025-07-06', leaderIds: ['m02'], participantIds: ['m05', 'm07', 'm12'], notes: 'High water on day two; the lower section was skipped.' },
-  { id: 'a04', title: 'Dolomites ferrata week', type: 'via-ferrata', location: 'Cortina d’Ampezzo', countryCode: 'IT', startDate: '2025-08-16', endDate: '2025-08-23', leaderIds: ['m01', 'm03'], participantIds: ['m04', 'm06', 'm08', 'm12'], grade: 'C — E' },
-  { id: 'a05', title: 'Tara eMTB weekend', type: 'emtb', location: 'Tara', countryCode: 'RS', startDate: '2025-10-04', endDate: '2025-10-05', leaderIds: ['m03'], participantIds: ['m09', 'm10', 'm13'] },
-  { id: 'a06', title: 'Suva planina winter hike', type: 'hiking', location: 'Suva planina', countryCode: 'RS', startDate: '2026-01-24', endDate: '2026-01-24', leaderIds: ['m02'], participantIds: ['m04', 'm12', 'm13'] },
-  { id: 'a07', title: 'Sarajevo Ferrata vol. 1', type: 'via-ferrata', location: 'Sarajevo', countryCode: 'BA', startDate: '2026-04-17', endDate: '2026-04-19', leaderIds: ['m01'], participantIds: ['m04', 'm06', 'm12', 'm13'], grade: 'B/C — C/D' },
-  { id: 'a08', title: 'Mostar Ferrata — May Day', type: 'via-ferrata', location: 'Mostar', countryCode: 'BA', startDate: '2026-04-29', endDate: '2026-05-03', leaderIds: ['m02'], participantIds: ['m04', 'm10', 'm13', 'm14'], grade: 'B — D' },
-  { id: 'a09', title: 'Stara planina — Midžor', type: 'hiking', location: 'Stara planina', countryCode: 'RS', startDate: '2026-06-13', endDate: '2026-06-13', leaderIds: ['m03'], participantIds: ['m04', 'm12', 'm14'] },
-  { id: 'a10', title: 'Nevidio canyon', type: 'canyoning', location: 'Nevidio', countryCode: 'ME', startDate: '2026-07-18', endDate: '2026-07-19', leaderIds: ['m02'], participantIds: ['m13', 'm14'] },
-  { id: 'a11', title: 'Kopaonik eMTB', type: 'emtb', location: 'Kopaonik', countryCode: 'RS', startDate: '2026-09-05', endDate: '2026-09-06', leaderIds: ['m03'], participantIds: ['m04', 'm14'] },
-  { id: 'a12', title: 'Prokletije traverse', type: 'hiking', location: 'Prokletije', countryCode: 'ME', startDate: '2026-10-09', endDate: '2026-10-11', leaderIds: ['m01', 'm02'], participantIds: ['m12', 'm13', 'm14', 'm15'], notes: 'Meeting point: Plav, 8:00. Bring a headlamp.' },
+  { id: 'a01', title: 'Rtanj summit hike', type: 'hiking', location: 'Rtanj', countryCode: 'RS', startDate: '2025-03-22', endDate: '2025-03-22', leaderIds: ['m02'], participantIds: ['m04', 'm05', 'm06', 'm07', 'm08'], priceCents: 1500 },
+  { id: 'a02', title: 'Uvac meanders', type: 'hiking', location: 'Uvac', countryCode: 'RS', startDate: '2025-05-10', endDate: '2025-05-11', leaderIds: ['m03'], participantIds: ['m04', 'm09', 'm10', 'm11'], priceCents: 3500 },
+  { id: 'a03', title: 'Durmitor canyoning', type: 'canyoning', location: 'Durmitor', countryCode: 'ME', startDate: '2025-07-04', endDate: '2025-07-06', leaderIds: ['m02'], participantIds: ['m05', 'm07', 'm12'], notes: 'High water on day two; the lower section was skipped.', priceCents: 9000, unpaid: { m07: 0 } },
+  { id: 'a04', title: 'Dolomites ferrata week', type: 'via-ferrata', location: 'Cortina d’Ampezzo', countryCode: 'IT', startDate: '2025-08-16', endDate: '2025-08-23', leaderIds: ['m01', 'm03'], participantIds: ['m04', 'm06', 'm08', 'm12'], grade: 'C — E', priceCents: 45000 },
+  { id: 'a05', title: 'Tara eMTB weekend', type: 'emtb', location: 'Tara', countryCode: 'RS', startDate: '2025-10-04', endDate: '2025-10-05', leaderIds: ['m03'], participantIds: ['m09', 'm10', 'm13'], priceCents: 6000, unpaid: { m09: 3000 } },
+  { id: 'a06', title: 'Suva planina winter hike', type: 'hiking', location: 'Suva planina', countryCode: 'RS', startDate: '2026-01-24', endDate: '2026-01-24', leaderIds: ['m02'], participantIds: ['m04', 'm12', 'm13'], priceCents: 1500 },
+  { id: 'a07', title: 'Sarajevo Ferrata vol. 1', type: 'via-ferrata', location: 'Sarajevo', countryCode: 'BA', startDate: '2026-04-17', endDate: '2026-04-19', leaderIds: ['m01'], participantIds: ['m04', 'm06', 'm12', 'm13'], grade: 'B/C — C/D', priceCents: 12000, unpaid: { m12: 0 } },
+  { id: 'a08', title: 'Mostar Ferrata — May Day', type: 'via-ferrata', location: 'Mostar', countryCode: 'BA', startDate: '2026-04-29', endDate: '2026-05-03', leaderIds: ['m02'], participantIds: ['m04', 'm10', 'm13', 'm14'], grade: 'B — D', priceCents: 15000, unpaid: { m13: 0, m10: 10000 } },
+  { id: 'a09', title: 'Stara planina — Midžor', type: 'hiking', location: 'Stara planina', countryCode: 'RS', startDate: '2026-06-13', endDate: '2026-06-13', leaderIds: ['m03'], participantIds: ['m04', 'm12', 'm14'], priceCents: 1500 },
+  { id: 'a10', title: 'Nevidio canyon', type: 'canyoning', location: 'Nevidio', countryCode: 'ME', startDate: '2026-07-18', endDate: '2026-07-19', leaderIds: ['m02'], participantIds: ['m13', 'm14'], priceCents: 8000 },
+  { id: 'a11', title: 'Kopaonik eMTB', type: 'emtb', location: 'Kopaonik', countryCode: 'RS', startDate: '2026-09-05', endDate: '2026-09-06', leaderIds: ['m03'], participantIds: ['m04', 'm14'], priceCents: 7000, unpaid: { m14: 0 } },
+  { id: 'a12', title: 'Prokletije traverse', type: 'hiking', location: 'Prokletije', countryCode: 'ME', startDate: '2026-10-09', endDate: '2026-10-11', leaderIds: ['m01', 'm02'], participantIds: ['m12', 'm13', 'm14', 'm15'], notes: 'Meeting point: Plav, 8:00. Bring a headlamp.', priceCents: 6000, unpaid: { m13: 0, m14: 3000, m15: 0 } },
 ]

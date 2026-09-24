@@ -4,6 +4,7 @@ import type { Activity, ActivityType } from '../api/types'
 import { Empty, PageHeader, QueryView, ResultCount, SortableTh, TypeTag, type SortDir } from '../components/ui'
 import { useI18n } from '../i18n/I18nContext'
 import { todayIso } from '../lib/format'
+import { personName } from '../lib/people'
 import { useUrlState } from '../lib/useUrlState'
 
 type When = 'all' | 'upcoming' | 'past'
@@ -35,7 +36,15 @@ export function ActivitiesPage() {
 
   return (
     <>
-      <PageHeader title={t('activities.title')} subtitle={t('activities.subtitle')} />
+      <PageHeader
+        title={t('activities.title')}
+        subtitle={t('activities.subtitle')}
+        actions={
+          <Link to="/activities/new" className="btn btn--primary btn--sm">
+            {t('activity.add')}
+          </Link>
+        }
+      />
 
       <div className="toolbar">
         <div className="chips" role="group" aria-label={t('activities.filterType')}>
@@ -94,7 +103,9 @@ export function ActivitiesPage() {
                     </thead>
                     <tbody>
                       {rows.map((a) => {
-                        const guides = a.participants.filter((p) => p.role === 'leader').map((p) => p.name)
+                        const guides = a.participants
+                          .filter((p) => p.role === 'leader')
+                          .map((p) => personName(p, t('member.erased')))
                         return (
                           <tr key={a.id} className="is-clickable" onClick={() => navigate(`/activities/${a.id}`)}>
                             <td className="nowrap">

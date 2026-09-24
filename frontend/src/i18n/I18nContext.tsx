@@ -21,6 +21,8 @@ interface I18n {
   formatList: (items: string[]) => string
   /** ISO 3166 code → country name in the UI language */
   countryName: (code: string) => string
+  /** Euro cents → "25 €" / "25,50 €" (sr) or "€25" / "€25.50" (en) */
+  formatMoney: (cents: number) => string
 }
 
 const I18nContext = createContext<I18n | null>(null)
@@ -56,6 +58,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     const numbers = new Intl.NumberFormat(tag)
     const list = new Intl.ListFormat(tag, { type: 'conjunction' })
     const regions = new Intl.DisplayNames([tag], { type: 'region' })
+    const euros = new Intl.NumberFormat(tag, { style: 'currency', currency: 'EUR', minimumFractionDigits: 0, maximumFractionDigits: 0 })
+    const eurosCents = new Intl.NumberFormat(tag, { style: 'currency', currency: 'EUR', minimumFractionDigits: 2 })
 
     const formatDate = (iso?: string) => (iso ? full.format(new Date(iso)) : '—')
 
@@ -89,6 +93,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       formatNumber: (n) => numbers.format(n),
       formatList: (items) => list.format(items),
       countryName: (code) => regions.of(code) ?? code,
+      formatMoney: (cents) => (cents % 100 === 0 ? euros : eurosCents).format(cents / 100),
     }
   }, [locale])
 

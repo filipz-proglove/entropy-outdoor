@@ -4,6 +4,7 @@ import { isDemoData } from '../api/queries'
 import type { Member, MemberActivity } from '../api/types'
 import { useI18n } from '../i18n/I18nContext'
 import { todayIso, tourDays } from '../lib/format'
+import { personName } from '../lib/people'
 import { TypeTag } from './ui'
 
 const PRINT_CLASS = 'printing-logbook'
@@ -71,7 +72,7 @@ export function GuideLogbook({ member, led }: { member: Member; led: MemberActiv
               {rows.map((a) => {
                 const coGuides = a.participants
                   .filter((p) => p.role === 'leader' && p.memberId !== member.id)
-                  .map((p) => p.name)
+                  .map((p) => personName(p, t('member.erased')))
                 return (
                   <tr key={a.activityId}>
                     <td className="nowrap">{formatRange(a.startDate, a.endDate)}</td>

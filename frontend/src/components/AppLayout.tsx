@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
+import { useResetDemoData } from '../api/queries'
 import { useAuth } from '../auth/AuthContext'
 import { isStaff } from '../auth/roles'
 import { useI18n } from '../i18n/I18nContext'
 import type { MessageKey } from '../i18n/messages'
+import type { Flash } from '../lib/flash'
 import { WELCOME_KEY } from '../lib/session'
 import { Logo } from './Logo'
 import { Avatar, DemoBanner, LanguageSwitch } from './ui'
@@ -25,6 +27,13 @@ export function AppLayout() {
   const mainRef = useRef<HTMLElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
   const firstRender = useRef(true)
+  const reset = useResetDemoData()
+  // The confirmation belongs to the page where the reset happened; it goes away on navigation.
+  const [resetOn, setResetOn] = useState<string | null>(null)
+  const resetDemo = () => {
+    reset()
+    setResetOn(location.key)
+  }
 
   // Move focus to the page after in-app navigation, so keyboard and screen-reader
   // users start at the new content instead of the sidebar.
@@ -50,12 +59,15 @@ export function AppLayout() {
 
   if (!user) return null
 
+  const flash = (location.state as { flash?: Flash } | null)?.flash
+
   const nav: { to: string; label: MessageKey }[] = [
     ...(isStaff(user.role)
       ? [
           { to: '/dashboard', label: 'nav.dashboard' as const },
           { to: '/members', label: 'nav.members' as const },
           { to: '/activities', label: 'nav.activities' as const },
+          { to: '/reports/payments', label: 'nav.payments' as const },
         ]
       : []),
     ...(user.role === 'admin' ? [{ to: '/reports/inactive', label: 'nav.inactive' as const }] : []),
@@ -130,7 +142,12 @@ export function AppLayout() {
       </aside>
 
       <main id="main" ref={mainRef} tabIndex={-1} className="main">
-        <DemoBanner />
+        <DemoBanner onReset={user.role === 'admin' ? resetDemo : undefined} />
+        {flash && (
+          <p key={location.key} className="flash" role="status">
+            {t(flash.key, flash.vars)}
+          </p>
+        )}
         {welcome && (
           <section className="welcome" aria-labelledby="welcome-title">
             <div>
@@ -141,6 +158,11 @@ export function AppLayout() {
               {t('welcome.dismiss')}
             </button>
           </section>
+        )}
+        {resetOn === location.key && (
+          <p className="flash" role="status">
+            {t('flash.reset')}
+          </p>
         )}
         <Outlet />
       </main>

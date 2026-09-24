@@ -12,6 +12,9 @@ import { InactiveReportPage } from './pages/InactiveReportPage'
 import { LoginPage } from './pages/LoginPage'
 import { MemberDetailPage, MyProfilePage } from './pages/MemberDetailPage'
 import { MembersPage } from './pages/MembersPage'
+import { MemberFormPage } from './pages/MemberFormPage'
+import { ActivityFormPage } from './pages/ActivityFormPage'
+import { PaymentsPage } from './pages/PaymentsPage'
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 60_000 } },
@@ -32,9 +35,14 @@ const router = createBrowserRouter([
       { path: 'me', element: <MyProfilePage /> },
       { path: 'dashboard', element: <RequireAuth roles={[...staff]}><DashboardPage /></RequireAuth> },
       { path: 'members', element: <RequireAuth roles={[...staff]}><MembersPage /></RequireAuth> },
+      { path: 'members/new', element: <RequireAuth roles={['admin']}><MemberFormPage /></RequireAuth> },
+      { path: 'members/:id/edit', element: <RequireAuth roles={['admin']}><MemberFormPage /></RequireAuth> },
       { path: 'members/:id', element: <RequireAuth roles={[...staff]}><MemberDetailPage /></RequireAuth> },
       { path: 'activities', element: <RequireAuth roles={[...staff]}><ActivitiesPage /></RequireAuth> },
+      { path: 'activities/new', element: <RequireAuth roles={[...staff]}><ActivityFormPage /></RequireAuth> },
+      { path: 'activities/:id/edit', element: <RequireAuth roles={[...staff]}><ActivityFormPage /></RequireAuth> },
       { path: 'activities/:id', element: <ActivityDetailPage /> },
+      { path: 'reports/payments', element: <RequireAuth roles={[...staff]}><PaymentsPage /></RequireAuth> },
       { path: 'reports/inactive', element: <RequireAuth roles={['admin']}><InactiveReportPage /></RequireAuth> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
